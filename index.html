@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MoneyFlow Pro" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2534/2534204.png" />
+  <title>MoneyFlow Pro (Upstox + MCX)</title>
+  <style>
+    :root {
+      --bg: #0b0f19; --card: #131a2a; --border: #1f293d;
+      --text: #f1f5f9; --muted: #94a3b8; --green: #00e676;
+      --green-bg: rgba(0, 230, 118, 0.14); --red: #ff5252;
+      --red-bg: rgba(255, 82, 82, 0.14); --blue: #3b82f6; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 15, 25, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 5px; }
+    .upx-pill {
+      font-size: 9px; padding: 2px 6px; border-radius: 99px;
+      background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+    .tg-dot {
+      font-size: 9px; padding: 2px 6px; border-radius: 99px;
+      background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+    .brand span.sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: #fff;
+      border-radius: 10px; padding: 7px 9px; font-size: 12px; cursor: pointer; text-decoration: none;
+    }
+    .install-pill {
+      background: rgba(59, 130, 246, 0.22); border: 1px solid rgba(59, 130, 246, 0.55);
+      color: #93c5fd; font-weight: 700;
+    }
+
+    .banner {
+      margin: 10px 12px 0; padding: 9px 12px; border-radius: 10px;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 12px; color: #bfdbfe; line-height: 1.4;
+    }
+
+    .idx-wrap { padding: 10px 12px 0; }
+    .idx-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .idx-strip::-webkit-scrollbar { display: none; }
+    .idx-card {
+      min-width: 138px; flex-shrink: 0; background: #101726;
+      border: 1px solid #222e47; border-radius: 11px; padding: 8px 10px; cursor: pointer;
+    }
+    .idx-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .idx-name { font-size: 11px; font-weight: 800; color: #e2e8f0; }
+    .idx-chg { font-size: 11px; font-weight: 700; }
+    .idx-ltp { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+    .idx-open { font-size: 10px; color: var(--muted); }
+
+    .controls { padding: 8px 12px 4px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 1; text-align: center; padding: 8px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .list { padding: 8px 12px; display: flex; flex-direction: column; gap: 11px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+    .sym-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rank { background: #1e293b; color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+    .symbol { font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: underline dotted #38bdf8; }
+    .sec-tag { font-size: 10px; color: #93c5fd; background: rgba(59, 130, 246, 0.14); padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+    .mcx-tag { font-size: 10px; color: #fcd34d; background: rgba(245, 158, 11, 0.16); padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+    .rvol-tag { font-size: 10px; color: #67e8f9; background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.35); padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+
+    .badge { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+    .badge.BULLISH { background: var(--green-bg); color: var(--green); }
+    .badge.BEARISH { background: var(--red-bg); color: var(--red); }
+    .badge.WAIT { background: rgba(148,163,184,0.15); color: var(--muted); }
+
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .ltp { font-size: 19px; font-weight: 700; }
+    .chg.pos { color: var(--green); font-size: 12px; font-weight: 600; }
+    .chg.neg { color: var(--red); font-size: 12px; font-weight: 600; }
+
+    .renko-panel { background: #0d1320; border: 1px solid #1f2b42; border-radius: 10px; padding: 8px 9px; margin-bottom: 9px; }
+    .renko-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #cbd5e1; margin-bottom: 6px; font-weight: 700; }
+    .renko-head span.brick { color: var(--amber); }
+    .levels-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; }
+    .lvl-cell { background: #090d16; padding: 5px 3px; border-radius: 7px; border: 1px solid #182236; }
+    .lvl-cell small { display: block; font-size: 9px; color: var(--muted); }
+    .lvl-cell strong { font-size: 11px; color: #fff; }
+
+    .trade-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+    .buy-opt-btn {
+      border: none; border-radius: 8px; padding: 9px 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; color: #fff; display: flex; justify-content: center; align-items: center; gap: 4px;
+    }
+    .buy-opt-btn.atm { background: linear-gradient(135deg, #059669, #047857); }
+    .buy-opt-btn.sell { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .copy-btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px; padding: 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+    .oc-summary {
+      margin: 8px 12px; padding: 11px 12px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center;
+    }
+    .oc-stat small { display: block; font-size: 10px; color: var(--muted); }
+    .oc-stat strong { font-size: 12px; color: #fff; }
+    .oc-table-wrap { margin: 6px 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--card); }
+    .oc-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
+    .oc-table th { background: #0e1422; color: var(--muted); padding: 8px 4px; font-weight: 700; font-size: 10px; }
+    .oc-table td { padding: 8px 4px; border-top: 1px solid #1b2436; }
+    .oc-table tr.atm-row { background: rgba(59, 130, 246, 0.16); font-weight: 700; }
+    .oc-buy-mini { border: none; border-radius: 6px; padding: 4px 6px; font-size: 10px; font-weight: 700; color: #fff; cursor: pointer; }
+    .oc-buy-mini.ce { background: #059669; }
+    .oc-buy-mini.pe { background: #dc2626; }
+
+    .pts-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+    .pts-pill.pos { background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.35); }
+    .pts-pill.neg { background: rgba(255, 82, 82, 0.16); color: var(--red); border: 1px solid rgba(255, 82, 82, 0.35); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(11, 15, 25, 0.97); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; gap: 3px;
+    }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 7px 2px; border-radius: 8px; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn.active { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.45); color: #fff; }
+
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid var(--blue);
+      padding: 8px 16px; border-radius: 99px; font-size: 12px; display: none; z-index: 200;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      z-index: 100; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; width: 100%; max-width: 430px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box h3 { font-size: 15px; margin-bottom: 10px; color: #fff; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #0b0f19; color: #fff; font-size: 13px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-primary { width: 100%; padding: 10px; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-green { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #00b248; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-red { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #d32f2f; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-secondary { width: 100%; padding: 9px; border: 1px solid #334155; border-radius: 10px; background: #1e293b; color: #38bdf8; font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 8px; }
+    .btn-warn { width: 100%; padding: 9px; border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 10px; background: rgba(251, 191, 36, 0.12); color: var(--amber); font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 8px; }
+    .order-summary-box { background: #0b0f19; border: 1px solid #243049; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 12px; line-height: 1.6; }
+    .sync-msg { font-size: 11px; color: var(--amber); margin-top: 8px; text-align: center; line-height: 1.4; }
+    .footer-credit { text-align: center; font-size: 11px; color: var(--muted); margin-top: 18px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">
+      <h1>⚡ MoneyFlow <span id="clientBadge" class="upx-pill">8LBE54</span> <span id="tgBadge" class="tg-dot" style="display:none;">TG ON</span></h1>
+      <span id="statusText" class="sub">30s Option ATR(5) Renko & EMA Engine Ready</span>
+    </div>
+    <div class="actions">
+      <button id="installAppBtn" class="icon-btn install-pill" onclick="triggerPwaInstall()">📲 Install</button>
+      <button class="icon-btn" onclick="runScanCycle()">🔄 <span id="timerText">30s</span></button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <div id="noticeBanner" class="banner" style="display:none;"></div>
+
+  <!-- 1. 30-SECOND OPTION ATR(5) RENKO + 5/10 EMA CROSSOVER -->
+  <div id="optRenkoView">
+    <div class="idx-wrap"><div id="indicesStrip" class="idx-strip"></div></div>
+    <div class="controls">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:12px; color:#38bdf8;">⚡ 30s Option ATR(5) Renko + 5/10 EMA</strong>
+        <button class="icon-btn" style="font-size:11px; color:#00e676;" onclick="runScanCycle()">Scan 30s</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="setOptFilter('ALL', this)">All Options</div>
+        <div class="tab" onclick="setOptFilter('BULLISH', this)">🟢 Bullish</div>
+        <div class="tab" onclick="setOptFilter('BEARISH', this)">🔴 Bearish</div>
+        <div class="tab" onclick="setOptFilter('MCX', this)">🛢️ MCX Opts</div>
+      </div>
+    </div>
+    <div id="optRenkoList" class="list"></div>
+    <div class="footer-credit">Created by R.Modak (trade.rmodak@gmail.com) • GitHub Pages PWA</div>
+  </div>
+
+  <!-- 2. 30m 200 EMA & 5m 10 EMA CROSSOVER + RVOL SCANNER -->
+  <div id="emaView" style="display:none;">
+    <div class="controls">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:12px; color:#38bdf8;">🎯 30m 200 EMA & 5m 10 EMA Crossover + RVOL</strong>
+        <button class="icon-btn" style="font-size:11px;" onclick="renderEmaList()">Refresh</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="setEmaFilter('ALL', this)">All Crossovers</div>
+        <div class="tab" onclick="setEmaFilter('BULLISH', this)">🟢 Bullish</div>
+        <div class="tab" onclick="setEmaFilter('BEARISH', this)">🔴 Bearish</div>
+      </div>
+    </div>
+    <div id="emaList" class="list"></div>
+  </div>
+
+  <!-- 3. MCX COMMODITY FUTURES -->
+  <div id="mcxView" style="display:none;">
+    <div class="controls">
+      <strong style="font-size:13px; color:#fcd34d;">🛢️ MCX Commodity Futures</strong>
+    </div>
+    <div id="mcxList" class="list"></div>
+  </div>
+
+  <!-- 4. OPTION CHAIN (INDICES + MCX COMMODITIES) -->
+  <div id="optionChainView" style="display:none;">
+    <div class="controls">
+      <div class="tabs" style="margin-bottom:6px;">
+        <div class="tab active" onclick="switchChainSeg('INDEX', this)">🏛️ Indices Chain</div>
+        <div class="tab" onclick="switchChainSeg('MCX', this)">🛢️ MCX Option Chain</div>
+      </div>
+      <div id="indexChainTabs" class="tabs">
+        <div class="tab active" onclick="selectChainSym('NIFTY', this)">NIFTY</div>
+        <div class="tab" onclick="selectChainSym('BANKNIFTY', this)">BANKNIFTY</div>
+        <div class="tab" onclick="selectChainSym('FINNIFTY', this)">FINNIFTY</div>
+        <div class="tab" onclick="selectChainSym('MIDCPNIFTY', this)">MIDCP</div>
+        <div class="tab" onclick="selectChainSym('SENSEX', this)">SENSEX</div>
+      </div>
+      <div id="mcxChainTabs" class="tabs" style="display:none;">
+        <div class="tab active" onclick="selectChainSym('CRUDEOIL', this)">CRUDEOIL</div>
+        <div class="tab" onclick="selectChainSym('NATURALGAS', this)">NATGAS</div>
+        <div class="tab" onclick="selectChainSym('GOLD', this)">GOLD</div>
+        <div class="tab" onclick="selectChainSym('SILVER', this)">SILVER</div>
+      </div>
+    </div>
+    <div id="ocSummaryBox" class="oc-summary"></div>
+    <div id="ocTableContainer" class="oc-table-wrap"></div>
+  </div>
+
+  <!-- 5. DEDICATED OPTION SIGNALS JOURNAL (+ POINTS MOVED) -->
+  <div id="journalView" style="display:none;">
+    <div class="controls">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:13px;">📊 Option Signals Journal (Points Move)</strong>
+        <button class="icon-btn" style="font-size:11px; color:#38bdf8;" onclick="exportJournalCsv()">⬇️ Export CSV</button>
+      </div>
+    </div>
+    <div id="journalList" class="list"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button id="navOptRenko" class="nav-btn active" onclick="switchView('OPTRENKO')">⚡ 30s Opt</button>
+    <button id="navEma" class="nav-btn" onclick="switchView('EMA')">🎯 EMA</button>
+    <button id="navMcx" class="nav-btn" onclick="switchView('MCX')">🛢️ MCX</button>
+    <button id="navChain" class="nav-btn" onclick="switchView('CHAIN')">⛓️ Chain</button>
+    <button id="navJournal" class="nav-btn" onclick="switchView('JOURNAL')">📊 Log</button>
+  </div>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <!-- Install Guide Modal -->
+  <div id="installModal" class="modal">
+    <div class="modal-box">
+      <h3>📲 Install MoneyFlow Pro App</h3>
+      <div class="order-summary-box" style="font-size:12px; line-height:1.65;">
+        <strong>Android (Chrome):</strong> Tap <strong>⋮ (3 dots)</strong> at top-right ➔ Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br><br>
+        <strong>iPhone / iPad (Safari):</strong> Tap <strong>Share (□↑)</strong> ➔ Tap <strong>Add to Home Screen</strong>.
+      </div>
+      <button class="btn-primary" onclick="document.getElementById('installModal').classList.remove('open')">Got It</button>
+    </div>
+  </div>
+
+  <!-- Live Chart Modal -->
+  <div id="chartModal" class="modal">
+    <div class="modal-box" style="max-width:480px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 id="chartModalTitle" style="margin:0; font-size:15px;">📈 Live Chart</h3>
+        <button class="icon-btn" onclick="document.getElementById('chartModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="tvChartContainer" style="width:100%; height:350px; border-radius:10px; overflow:hidden;"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-box">
+      <h3>⚙️ Upstox & Telegram Settings</h3>
+      <div class="field">
+        <label>Upstox Client ID (Editable Anytime)</label>
+        <input type="text" id="clientIdInput" />
+      </div>
+      <div class="field">
+        <label>Upstox Analytics Token (Editable Anytime)</label>
+        <input type="text" id="analyticsTokenInput" />
+      </div>
+      <div class="field">
+        <label>30s Option ATR(5) Brick Multiplier</label>
+        <select id="atrMultSelect">
+          <option value="0.7">0.70x (Tight Bricks)</option>
+          <option value="1.0" selected>1.00x (Standard ATR(5))</option>
+          <option value="1.3">1.30x (Wide Bricks)</option>
+          <option value="1.5">1.50x (Swing Bricks)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Telegram Bot Token</label>
+        <input type="text" id="tgTokenInput" placeholder="e.g., 7123456789:AAH..." />
+      </div>
+      <div class="field">
+        <label>Telegram Chat ID</label>
+        <input type="text" id="tgChatInput" placeholder="e.g., -1002188692261" />
+      </div>
+
+      <button class="btn-primary" onclick="saveSettings()">💾 Save All Settings</button>
+
+      <div class="btn-row">
+        <button class="btn-green" onclick="sendTestCompactTg()">⚡ Test Telegram Alert</button>
+        <button class="btn-secondary" style="margin-top:0;" onclick="resetDefaultCreds()">♻️ Reset Default 8LBE54</button>
+      </div>
+
+      <button class="btn-warn" onclick="clearJournalLogs()">🧹 Clear Option Signals Journal</button>
+      <div id="settingsMsg" class="sync-msg"></div>
+      <button class="icon-btn" style="width:100%; margin-top:8
